@@ -341,7 +341,7 @@ projects.sort((a, b) => latestYear(b.year) - latestYear(a.year));
       .tag-filters { margin-bottom: 18px; }
       .tag-filter { font: inherit; font-size: 12px; line-height: 1.5; padding: 3px 9px; color: #aaa6a0; background: none; border: 1px solid rgb(238 233 225 / 20%); border-radius: 6px; cursor: pointer; }
       .tag-filter:hover, .tag-filter[aria-pressed="true"] { color: #e3ccb0; border-color: #baa78f; background: rgb(227 204 176 / 7%); }
-      .project-tags { position: absolute; bottom: 12px; left: 12px; right: 12px; gap: 6px; opacity: 0; transform: translateY(6px); transition: opacity .25s ease, transform .25s ease; pointer-events: none; }
+      .project-tags { position: absolute; bottom: 12px; left: 12px; right: 12px; justify-content: flex-end; gap: 6px; opacity: 0; transform: translateY(6px); transition: opacity .25s ease, transform .25s ease; pointer-events: none; }
       .project-tags span { padding: 3px 8px; border: 1px solid rgb(238 233 225 / 16%); border-radius: 4px; background: rgb(17 17 19 / 72%); backdrop-filter: blur(8px); font-size: 11px; line-height: 1.4; color: #eee9e1; }
       .project-link:hover .project-tags, .project-link:focus-visible .project-tags { opacity: 1; transform: none; }
       @media (hover: none) {
