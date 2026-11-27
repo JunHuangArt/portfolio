@@ -1,9 +1,10 @@
 ---
 import ProjectGallery from '../layouts/ProjectGallery.astro';
+import { tags } from '../data/project-tags';
 ---
 <ProjectGallery title="Demoreel" description="Real-time visualizations, procedural environments, motion design, and digital heritage reconstruction by Jun Huang.">
   <main>
-    <header><p class="label">MOVING IMAGE | 3D ANIMATION | VISUAL EFFECTS | MOTION GRAPHICS | SIMULATION | CODE ART | DATA VISUALIZATION | DIGITAL HERITAGE</p></header>
+    <header><p class="label">{tags.join(' | ').toUpperCase()}</p></header>
     <div class="player"><iframe src="https://www.youtube.com/embed/H-ThXvn2ZKY" title="Jun Huang Demoreel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
     <div class="details"><ul><li>Focuses on real-time visualizations for museums and cultural spaces.</li><li>Showcases procedural environments, particle-based motion design, and digital heritage reconstruction.</li><li>All works are either publicly exhibited or developed in collaboration with cultural institutions and design studios.</li></ul></div>
   </main>

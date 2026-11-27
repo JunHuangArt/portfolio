@@ -2,6 +2,7 @@
 import GoogleAnalytics from '../components/GoogleAnalytics.astro';
 import { Icon } from 'astro-icon/components';
 import projectPages from '../data/projects.json';
+import { tags, projectTags } from '../data/project-tags';
 // Use curated Cover images when available; retain existing images for unmatched projects.
 // Match filename casing for GitHub Pages.
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -321,7 +322,7 @@ projects.sort((a, b) => latestYear(b.year) - latestYear(a.year));
         width: 100%;
 
         padding:
-          54px
+          20px
           38px
           100px;
       }
@@ -334,6 +335,22 @@ projects.sort((a, b) => latestYear(b.year) - latestYear(a.year));
 
         column-gap: 24px;
         row-gap: 42px;
+      }
+
+      .tag-filters, .project-tags { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+      .tag-filters { margin-bottom: 18px; }
+      .tag-filter { font: inherit; font-size: 12px; line-height: 1.5; padding: 3px 9px; color: #aaa6a0; background: none; border: 1px solid rgb(238 233 225 / 20%); border-radius: 6px; cursor: pointer; }
+      .tag-filter:hover, .tag-filter[aria-pressed="true"] { color: #e3ccb0; border-color: #baa78f; background: rgb(227 204 176 / 7%); }
+      .project-tags { position: absolute; bottom: 12px; left: 12px; right: 12px; gap: 6px; opacity: 0; transform: translateY(6px); transition: opacity .25s ease, transform .25s ease; pointer-events: none; }
+      .project-tags span { padding: 3px 8px; border: 1px solid rgb(238 233 225 / 16%); border-radius: 4px; background: rgb(17 17 19 / 72%); backdrop-filter: blur(8px); font-size: 11px; line-height: 1.4; color: #eee9e1; }
+      .project-link:hover .project-tags, .project-link:focus-visible .project-tags { opacity: 1; transform: none; }
+      @media (hover: none) {
+        .project-tags { opacity: 1; transform: none; }
+      }
+      @media (max-width: 650px) {
+
+        .tag-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 9px; margin-bottom: 9px; }
+        .tag-filter { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; padding: 2px 5px; font-size: 9.375px; line-height: 1.5; border-radius: 3px; text-align: center; }
       }
 
 
@@ -526,7 +543,7 @@ projects.sort((a, b) => latestYear(b.year) - latestYear(a.year));
 
         .projects {
           padding:
-            45px
+            18px
             24px
             80px;
         }
@@ -571,7 +588,7 @@ projects.sort((a, b) => latestYear(b.year) - latestYear(a.year));
 
         .projects {
           padding:
-            38px
+            14px
             18px
             70px;
         }
@@ -623,8 +640,18 @@ projects.sort((a, b) => latestYear(b.year) - latestYear(a.year));
       .skip-link:focus { transform: translateY(0); }
       @media (prefers-reduced-motion: reduce) {
         :global(html) { scroll-behavior: auto; }
-        .project-image, .image-container, .project-title, .nav-link, .nav-link::after { transition: none; }
+        .project-image, .image-container, .project-title, .project-tags, .nav-link, .nav-link::after { transition: none; }
         .project:hover .project-image { transform: none; }
+      }
+      @media (max-width: 650px) {
+        .site-header { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding-top: 12px; padding-bottom: 0; }
+        .brand-group { flex-wrap: wrap; justify-content: center; gap: 5px 10px; text-align: center; }
+        .brand { font-size: 24px; }
+        .brand-tagline { font-size: 8px; }
+        .nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; gap: 0; margin-top: 0; }
+        .nav-link { display: flex; align-items: center; justify-content: center; min-height: 32px; padding: 5px 4px 7px; font-size: 11px; font-weight: 500; letter-spacing: .08em; line-height: 1.4; }
+        .nav-link::after { left: 20%; bottom: 0; width: 60%; }
+        .nav-link[aria-current="page"] { color: #e3ccb0; }
       }
     </style>
   </head>
@@ -686,12 +713,17 @@ projects.sort((a, b) => latestYear(b.year) - latestYear(a.year));
       <section class="projects" id="projects" aria-labelledby="projects-heading">
         <h1 class="sr-only" id="projects-heading">Projects</h1>
 
-        <div class="project-grid">
+        <div class="tag-filters" id="tag-filters" role="group" aria-label="Filter projects by category">
+          {['All', ...tags].map(tag => <button type="button" class="tag-filter" data-filter={tag} aria-pressed={tag === 'All'} aria-controls="project-grid">{tag}</button>)}
+        </div>
+        <p class="sr-only" id="filter-status" role="status" aria-live="polite"></p>
+
+        <div class="project-grid" id="project-grid">
 
           {
             projects.map((project, index) => (
 
-              <article class="project">
+              <article class="project" data-tags={JSON.stringify(projectTags[project.href.slice(1)] ?? [])}>
               <a class="project-link" href={localUrl(project.href)}>
 
                 <div class="image-container">
@@ -706,6 +738,9 @@ projects.sort((a, b) => latestYear(b.year) - latestYear(a.year));
                     width="1600"
                     height="900"
                   />
+                  <div class="project-tags" aria-label="Project categories">
+                    {(projectTags[project.href.slice(1)] ?? []).map(tag => <span>{tag}</span>)}
+                  </div>
 
                 </div>
 
@@ -772,6 +807,19 @@ projects.sort((a, b) => latestYear(b.year) - latestYear(a.year));
     <a class="back-top" href="#top" aria-label="Back to top" hidden><Icon name="lucide:arrow-up" size={18} aria-hidden="true" /></a>
     <script>
       import '../scripts/gallery';
+      const grid = document.querySelector<HTMLElement>('#project-grid')!;
+      const cards = [...grid.querySelectorAll<HTMLElement>('.project')];
+      const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+      filters.forEach(button => button.addEventListener('click', () => {
+        const tag = button.dataset.filter!;
+        filters.forEach(filter => filter.setAttribute('aria-pressed', String(filter === button)));
+        cards.forEach(card => { card.hidden = tag !== 'All' && !JSON.parse(card.dataset.tags!).includes(tag); });
+        const count = cards.filter(card => !card.hidden).length;
+        const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+        const columns = Math.max(1, Math.min(count, 6, Math.floor((grid.clientWidth + gap) / (360 + gap))));
+        grid.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
+        document.querySelector('#filter-status')!.textContent = `${count} projects shown${tag === 'All' ? '' : ` in ${tag}`}.`;
+      }));
     </script>
 
   </body>

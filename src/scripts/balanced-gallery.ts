@@ -3,7 +3,7 @@ const grids = document.querySelectorAll<HTMLElement>('.chapter-images, .system-g
 const observer = new ResizeObserver(entries => {
   for (const entry of entries) {
     const grid = entry.target as HTMLElement;
-    const count = grid.children.length;
+    const count = [...grid.children].filter(child => !(child as HTMLElement).hidden).length;
     if (!count) continue;
     const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
     const homepage = grid.matches('.project-grid');
